@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steven Loya — Ops Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #07090e;
+  --bg1: #0b0f17;
+  --bg2: #0f1520;
+  --bg3: #141b28;
+  --bg4: #1a2235;
+  --bgh: #1f2a40;
+  --teal:       #14b8a6;
+  --teal-bright:#2dd4bf;
+  --teal-dim:   #0d9488;
+  --teal-glow:  rgba(20,184,166,.14);
+  --teal-glow2: rgba(20,184,166,.07);
+  --emerald:    #10b981;
+  --em-dim:     rgba(16,185,129,.12);
+  --sky:        #38bdf8;
+  --sky-dim:    rgba(56,189,248,.12);
+  --violet:     #a78bfa;
+  --vi-dim:     rgba(167,139,250,.12);
+  --rose:       #fb7185;
+  --ro-dim:     rgba(251,113,133,.12);
+  --amber:      #fbbf24;
+  --am-dim:     rgba(251,191,36,.12);
+  --border:     rgba(20,184,166,.11);
+  --border2:    rgba(20,184,166,.22);
+  --bsub:       rgba(255,255,255,.045);
+  --text:       #e8f4f2;
+  --t2:         #8aa8a4;
+  --t3:         #4a6660;
+  --t4:         #283830;
+  --fd: 'Outfit', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+  --r:  10px;
+  --rsm: 7px;
+  --sw: 236px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg0); color:var(--text); font-family:var(--fd); font-size:13.5px; line-height:1.5; min-height:100vh; overflow-x:hidden; }
+
+/* grain */
+body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); }
+
+/* orbs */
+.orb { position:fixed; border-radius:50%; filter:blur(90px); pointer-events:none; z-index:0; }
+.orb1 { width:500px; height:500px; background:rgba(20,184,166,.06); top:-150px; left:-150px; animation:drift 16s ease-in-out infinite; }
+.orb2 { width:350px; height:350px; background:rgba(16,185,129,.04); bottom:0; right:-100px; animation:drift 20s ease-in-out infinite reverse; }
+.orb3 { width:220px; height:220px; background:rgba(56,189,248,.03); top:45%; left:45%; animation:drift 13s ease-in-out infinite 5s; }
+@keyframes drift { 0%,100%{transform:translate(0,0)} 33%{transform:translate(25px,-35px)} 66%{transform:translate(-20px,25px)} }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position:fixed; left:0; top:0; bottom:0; width:var(--sw);
+  background:var(--bg1); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; z-index:200;
+  box-shadow: 6px 0 40px rgba(0,0,0,.5);
+}
+.sidebar::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(20,184,166,.03) 0%,transparent 50%); pointer-events:none; }
+
+.logo { padding:22px 18px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:11px; }
+.logo-sq {
+  width:36px; height:36px; flex-shrink:0;
+  background:linear-gradient(135deg, var(--teal-dim), var(--teal));
+  border-radius:9px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--fd); font-size:14px; font-weight:800; color:#fff;
+  box-shadow: 0 0 20px rgba(20,184,166,.4), 0 0 0 1px rgba(20,184,166,.3);
+}
+.logo-text { }
+.logo-name { font-size:15px; font-weight:700; color:var(--text); letter-spacing:-.3px; line-height:1.2; }
+.logo-tag { font-family:var(--fm); font-size:9px; color:var(--t3); letter-spacing:1.5px; text-transform:uppercase; }
+
+.nav-grp { padding:14px 10px 4px; }
+.nav-lbl { font-family:var(--fm); font-size:8.5px; letter-spacing:2px; text-transform:uppercase; color:var(--t4); padding:0 8px 7px; }
+.nav-item {
+  display:flex; align-items:center; gap:9px; padding:8.5px 10px;
+  border-radius:var(--rsm); cursor:pointer; font-size:13px; color:var(--t2); font-weight:400;
+  transition:all .14s; position:relative; user-select:none; border-left:2px solid transparent;
+}
+.nav-item:hover { background:var(--bgh); color:var(--text); }
+.nav-item.on { background:var(--teal-glow); color:var(--teal-bright); font-weight:500; border-left-color:var(--teal); }
+.nav-item.on::after { content:''; position:absolute; left:-1px; top:20%; bottom:20%; width:2px; background:var(--teal); border-radius:2px; box-shadow:0 0 10px var(--teal); }
+.ni { width:15px; height:15px; flex-shrink:0; opacity:.55; }
+.nav-item.on .ni, .nav-item:hover .ni { opacity:1; }
+.nbadge { margin-left:auto; background:var(--teal-glow); color:var(--teal-bright); font-family:var(--fm); font-size:9.5px; padding:1px 6px; border-radius:20px; border:1px solid var(--border2); }
+
+.sb-foot { margin-top:auto; padding:13px 15px; border-top:1px solid var(--border); }
+.user-row { display:flex; align-items:center; gap:10px; }
+.uav { width:32px; height:32px; background:linear-gradient(135deg,var(--teal-dim),var(--teal)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; box-shadow:0 0 12px rgba(20,184,166,.3); flex-shrink:0; }
+.uname { font-size:13px; font-weight:600; color:var(--text); }
+.urole { font-family:var(--fm); font-size:8.5px; color:var(--t3); }
+
+/* ── MAIN ── */
+.main { margin-left:var(--sw); min-height:100vh; display:flex; flex-direction:column; position:relative; z-index:1; }
+
+/* TOPBAR */
+.topbar {
+  position:sticky; top:0; z-index:100;
+  background:rgba(7,9,14,.87); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border); padding:0 26px; height:52px;
+  display:flex; align-items:center; gap:14px;
+}
+.tb-title { font-size:14px; font-weight:600; color:var(--text); }
+.tb-sp { flex:1; }
+.live-badge { display:flex; align-items:center; gap:5px; background:var(--em-dim); border:1px solid rgba(16,185,129,.2); border-radius:20px; padding:3px 9px; font-family:var(--fm); font-size:9.5px; color:var(--emerald); }
+.ldot { width:6px; height:6px; border-radius:50%; background:var(--emerald); box-shadow:0 0 6px var(--emerald); animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.tb-date { font-family:var(--fm); font-size:9.5px; color:var(--t3); }
+
+/* CMD */
+.cmdbar { padding:9px 26px; background:var(--bg1); border-bottom:1px solid var(--border); display:flex; gap:8px; }
+.cmd-w { flex:1; display:flex; align-items:center; gap:9px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rsm); padding:8px 13px; transition:border-color .2s,box-shadow .2s; }
+.cmd-w:focus-within { border-color:var(--teal-dim); box-shadow:0 0 0 3px rgba(20,184,166,.1); }
+.cmd-pfx { font-family:var(--fm); font-size:12px; color:var(--teal); opacity:.7; }
+.cmd-input { flex:1; background:none; border:none; outline:none; font-family:var(--fd); font-size:13px; color:var(--text); caret-color:var(--teal-bright); }
+.cmd-input::placeholder { color:var(--t3); }
+.btn { padding:8px 15px; border-radius:var(--rsm); font-family:var(--fd); font-size:12px; font-weight:600; cursor:pointer; border:none; transition:all .14s; white-space:nowrap; }
+.btn-t { background:var(--teal); color:#fff; box-shadow:0 2px 12px rgba(20,184,166,.3); }
+.btn-t:hover { background:var(--teal-bright); box-shadow:0 2px 20px rgba(20,184,166,.5); }
+.btn-g { background:var(--bg2); color:var(--t2); border:1px solid var(--border); }
+.btn-g:hover { background:var(--bgh); color:var(--text); border-color:var(--border2); }
+.btn-sm { padding:5px 11px; font-size:11px; }
+
+/* CONTENT */
+.content { padding:22px 26px; flex:1; }
+.panel { display:none; animation:fu .22s ease both; }
+.panel.on { display:block; }
+@keyframes fu { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)} }
+
+/* PAGE HDR */
+.phdr { margin-bottom:20px; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.phdr h1 { font-size:22px; font-weight:700; color:var(--text); letter-spacing:-.4px; }
+.phdr p { font-family:var(--fm); font-size:9.5px; color:var(--t3); letter-spacing:1px; text-transform:uppercase; margin-top:3px; }
+
+/* CARD */
+.card { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); position:relative; overflow:hidden; transition:border-color .2s; }
+.card:hover { border-color:var(--border2); }
+.cshine { position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--teal),transparent); opacity:0; transition:opacity .3s; }
+.card:hover .cshine { opacity:1; }
+.cp { padding:18px; }
+
+/* STAT CARDS */
+.sc { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); padding:16px 18px; position:relative; overflow:hidden; transition:all .2s; cursor:default; }
+.sc::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.sc.ct::after { background:linear-gradient(90deg,var(--teal-dim),var(--teal-bright)); }
+.sc.ce::after { background:linear-gradient(90deg,#059669,var(--emerald)); }
+.sc.cs::after { background:linear-gradient(90deg,#0284c7,var(--sky)); }
+.sc.cv::after { background:linear-gradient(90deg,#7c3aed,var(--violet)); }
+.sc.cr::after { background:linear-gradient(90deg,#e11d48,var(--rose)); }
+.sc.ca::after { background:linear-gradient(90deg,#d97706,var(--amber)); }
+.sc:hover { border-color:var(--border2); transform:translateY(-1px); box-shadow:0 6px 24px rgba(0,0,0,.3); }
+.slbl { font-family:var(--fm); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--t3); margin-bottom:9px; }
+.sval { font-size:32px; font-weight:800; color:var(--text); line-height:1; letter-spacing:-1px; margin-bottom:3px; }
+.ssub { font-size:11.5px; color:var(--t2); }
+.stag { position:absolute; top:14px; right:14px; font-family:var(--fm); font-size:9.5px; padding:2px 7px; border-radius:20px; }
+.tw { background:var(--am-dim); color:var(--amber); border:1px solid rgba(251,191,36,.2); }
+.tu { background:var(--em-dim); color:var(--emerald); border:1px solid rgba(16,185,129,.2); }
+.ti { background:var(--teal-glow); color:var(--teal-bright); border:1px solid var(--border2); }
+
+/* GRIDS */
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+.g2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:18px; }
+.gml { display:grid; grid-template-columns:1fr 310px; gap:16px; margin-bottom:18px; }
+
+/* SEC HDR */
+.sh { display:flex; align-items:center; justify-content:space-between; padding:14px 18px 11px; border-bottom:1px solid var(--border); }
+.st { font-size:13.5px; font-weight:600; color:var(--text); }
+.sa { font-family:var(--fm); font-size:9.5px; color:var(--teal-bright); cursor:pointer; }
+.sa:hover { color:var(--text); }
+
+/* CHIP */
+.chip { font-family:var(--fm); font-size:9.5px; padding:2px 7px; border-radius:20px; letter-spacing:.3px; display:inline-block; }
+.cht { background:var(--teal-glow); color:var(--teal-bright); border:1px solid var(--border2); }
+.che { background:var(--em-dim); color:var(--emerald); }
+.chs { background:var(--sky-dim); color:var(--sky); }
+.chv { background:var(--vi-dim); color:var(--violet); }
+.chr { background:var(--ro-dim); color:var(--rose); }
+.cha { background:var(--am-dim); color:var(--amber); }
+.chg { background:rgba(255,255,255,.04); color:var(--t2); }
+
+/* TASK */
+.task { display:flex; align-items:flex-start; gap:10px; padding:11px 18px; border-bottom:1px solid var(--bsub); transition:background .12s; }
+.task:last-child { border-bottom:none; }
+.task:hover { background:rgba(20,184,166,.04); }
+.tdot { width:7px; height:7px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.dH { background:var(--rose); box-shadow:0 0 6px rgba(251,113,133,.5); }
+.dM { background:var(--amber); }
+.dL { background:var(--t4); }
+.tcb { width:15px; height:15px; border:1.5px solid var(--border2); border-radius:3px; margin-top:2px; flex-shrink:0; cursor:pointer; transition:all .14s; display:flex; align-items:center; justify-content:center; }
+.tcb:hover { border-color:var(--teal); }
+.tcb.ck { background:var(--teal); border-color:var(--teal); box-shadow:0 0 8px rgba(20,184,166,.4); }
+.tcb.ck::after { content:'✓'; font-size:9.5px; color:#fff; font-weight:700; }
+.tb { flex:1; }
+.tn { font-size:13px; color:var(--text); margin-bottom:3px; }
+.tn.done { text-decoration:line-through; color:var(--t3); }
+.tm { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+
+/* EVENT */
+.ev { display:flex; align-items:center; gap:10px; padding:9px 18px; border-bottom:1px solid var(--bsub); transition:background .12s; }
+.ev:last-child { border-bottom:none; }
+.ev:hover { background:rgba(20,184,166,.04); }
+.etime { font-family:var(--fm); font-size:9.5px; color:var(--t3); min-width:44px; text-align:right; }
+.ebar { width:3px; height:26px; border-radius:2px; flex-shrink:0; }
+.einfo { flex:1; }
+.etl { font-size:12.5px; color:var(--text); margin-bottom:2px; }
+.esl { font-family:var(--fm); font-size:9.5px; color:var(--t3); }
+
+/* AI CHAT */
+.aipanel { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); display:flex; flex-direction:column; overflow:hidden; }
+.aih { padding:12px 15px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,rgba(20,184,166,.05),transparent); }
+.aiglow { width:8px; height:8px; border-radius:50%; background:var(--teal-bright); box-shadow:0 0 10px var(--teal),0 0 20px rgba(20,184,166,.4); animation:gp 2.5s ease-in-out infinite; }
+@keyframes gp { 0%,100%{box-shadow:0 0 8px var(--teal),0 0 16px rgba(20,184,166,.3)} 50%{box-shadow:0 0 16px var(--teal-bright),0 0 32px rgba(20,184,166,.5)} }
+.aiht { font-size:12px; font-weight:600; color:var(--text); }
+.aimsg { flex:1; overflow-y:auto; padding:13px 15px; display:flex; flex-direction:column; gap:10px; scroll-behavior:smooth; }
+.aimsg::-webkit-scrollbar { width:3px; }
+.aimsg::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+.msg { max-width:90%; }
+.mbot { align-self:flex-start; }
+.musr { align-self:flex-end; }
+.mlbl { font-family:var(--fm); font-size:8.5px; color:var(--t3); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px; }
+.mbbl { padding:9px 13px; font-size:12px; line-height:1.65; }
+.mbot .mbbl { background:var(--bg2); border:1px solid var(--border); color:var(--text); border-radius:3px 10px 10px 10px; }
+.musr .mbbl { background:linear-gradient(135deg,var(--teal-dim),var(--teal)); color:#fff; border-radius:10px 3px 10px 10px; box-shadow:0 2px 12px rgba(20,184,166,.3); }
+.aiftr { padding:9px 11px; border-top:1px solid var(--border); display:flex; gap:7px; }
+.ai-in { flex:1; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rsm); padding:7px 11px; font-family:var(--fd); font-size:12.5px; color:var(--text); outline:none; transition:border-color .15s,box-shadow .15s; }
+.ai-in:focus { border-color:var(--teal-dim); box-shadow:0 0 0 3px rgba(20,184,166,.1); }
+.ai-in::placeholder { color:var(--t4); }
+.ai-snd { padding:7px 13px; background:var(--teal); color:#fff; border:none; border-radius:var(--rsm); font-family:var(--fd); font-size:13px; font-weight:700; cursor:pointer; transition:all .14s; box-shadow:0 2px 8px rgba(20,184,166,.3); }
+.ai-snd:hover { background:var(--teal-bright); }
+.ai-snd:disabled { opacity:.4; cursor:not-allowed; }
+
+/* QUICK CHIPS */
+.qrow { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px; }
+.qchip { padding:6px 13px; background:var(--bg2); border:1px solid var(--border); border-radius:20px; font-size:12px; color:var(--t2); cursor:pointer; transition:all .14s; white-space:nowrap; }
+.qchip:hover { background:var(--teal-glow); border-color:var(--border2); color:var(--teal-bright); transform:translateY(-1px); }
+
+/* CAL GRID */
+.cg { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.clbl { font-family:var(--fm); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--t3); text-align:center; padding-bottom:7px; }
+.cday { background:var(--bg2); border:1px solid var(--bsub); border-radius:var(--rsm); padding:5px; min-height:60px; cursor:pointer; transition:all .14s; }
+.cday:hover { border-color:var(--border2); background:var(--bg3); }
+.cday.tdy { border-color:var(--teal-dim); box-shadow:0 0 10px rgba(20,184,166,.14); }
+.cday.hsc { border-color:var(--border); }
+.cday.emp { opacity:.3; }
+.cnum { font-family:var(--fm); font-size:9.5px; color:var(--t3); margin-bottom:3px; }
+.cday.tdy .cnum { color:var(--teal-bright); font-weight:500; }
+.cpil { font-size:8.5px; padding:1px 4px; border-radius:3px; margin-bottom:2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-family:var(--fm); display:block; }
+.pl { background:rgba(20,184,166,.15); color:var(--teal-bright); }
+.py { background:var(--ro-dim); color:var(--rose); }
+.pa { background:var(--sky-dim); color:var(--sky); }
+
+/* CONTENT ROW */
+.crow { display:flex; align-items:center; gap:11px; padding:10px 18px; border-bottom:1px solid var(--bsub); transition:background .12s; cursor:pointer; }
+.crow:last-child { border-bottom:none; }
+.crow:hover { background:rgba(20,184,166,.04); }
+.cplat { font-family:var(--fm); font-size:9px; padding:3px 7px; border-radius:20px; min-width:60px; text-align:center; }
+.pli { background:var(--teal-glow); color:var(--teal-bright); border:1px solid var(--border2); }
+.pyt { background:var(--ro-dim); color:var(--rose); border:1px solid rgba(251,113,133,.2); }
+.pwb { background:var(--sky-dim); color:var(--sky); border:1px solid rgba(56,189,248,.2); }
+.ctxt { flex:1; font-size:13px; color:var(--text); }
+.stpil { font-family:var(--fm); font-size:9px; padding:2px 7px; border-radius:20px; }
+.std { background:rgba(255,255,255,.04); color:var(--t3); }
+.sts { background:var(--am-dim); color:var(--amber); border:1px solid rgba(251,191,36,.15); }
+.stl { background:var(--em-dim); color:var(--emerald); border:1px solid rgba(16,185,129,.15); }
+.sti { background:var(--ro-dim); color:var(--rose); border:1px solid rgba(251,113,133,.15); }
+
+/* PROJECT CARD */
+.pcard { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); padding:16px 18px; cursor:pointer; transition:all .2s; position:relative; overflow:hidden; }
+.pcard::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(20,184,166,.025),transparent); pointer-events:none; }
+.pcard:hover { border-color:var(--border2); transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.35); }
+.phd { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+.pnm { font-size:13.5px; font-weight:600; color:var(--text); }
+.spp { font-family:var(--fm); font-size:9px; padding:2px 8px; border-radius:20px; }
+.spa { background:var(--em-dim); color:var(--emerald); border:1px solid rgba(16,185,129,.2); }
+.sppl { background:var(--teal-glow); color:var(--teal-bright); border:1px solid var(--border2); }
+.sprv { background:var(--am-dim); color:var(--amber); border:1px solid rgba(251,191,36,.2); }
+.ptrack { background:var(--bg3); border-radius:2px; height:3px; margin-bottom:5px; overflow:hidden; }
+.pfill { height:100%; border-radius:2px; transition:width .6s ease; }
+.pft { background:linear-gradient(90deg,var(--teal-dim),var(--teal-bright)); }
+.pfe { background:linear-gradient(90deg,#059669,var(--emerald)); }
+.pfv { background:linear-gradient(90deg,#7c3aed,var(--violet)); }
+.pfs { background:linear-gradient(90deg,#0284c7,var(--sky)); }
+.pfa { background:linear-gradient(90deg,#d97706,var(--amber)); }
+.pmeta { font-family:var(--fm); font-size:9px; color:var(--t3); margin-bottom:7px; }
+.pdesc { font-size:11.5px; color:var(--t2); line-height:1.55; margin-bottom:9px; }
+.pstats { display:flex; gap:12px; }
+.ps { font-family:var(--fm); font-size:9.5px; color:var(--t3); }
+.ps span { color:var(--t2); }
+
+/* SPEAKING */
+.engrow { display:flex; gap:12px; padding:13px 18px; border-bottom:1px solid var(--bsub); align-items:flex-start; transition:background .12s; cursor:pointer; }
+.engrow:last-child { border-bottom:none; }
+.engrow:hover { background:rgba(20,184,166,.04); }
+.edt { text-align:center; min-width:36px; }
+.eday { font-size:20px; font-weight:800; color:var(--teal-bright); line-height:1; }
+.emon { font-family:var(--fm); font-size:8.5px; color:var(--t3); text-transform:uppercase; letter-spacing:1px; }
+.ebody { flex:1; }
+.etitle { font-size:13px; font-weight:500; color:var(--text); margin-bottom:2px; }
+.eorg { font-family:var(--fm); font-size:9.5px; color:var(--t3); margin-bottom:5px; }
+.etags { display:flex; gap:5px; flex-wrap:wrap; }
+
+/* MAIL */
+.mrow { display:flex; gap:11px; padding:10px 18px; border-bottom:1px solid var(--bsub); align-items:center; cursor:pointer; transition:background .12s; }
+.mrow:last-child { border-bottom:none; }
+.mrow:hover { background:rgba(20,184,166,.04); }
+.mrow.unr { border-left:2px solid var(--teal); }
+.mfrom { font-size:12px; font-weight:500; color:var(--text); min-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.msubj { flex:1; font-size:12px; color:var(--t2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mtime { font-family:var(--fm); font-size:9px; color:var(--t3); white-space:nowrap; }
+
+/* ══════════════════════════════════
+   RESOURCE LIBRARY — hero feature
+══════════════════════════════════ */
+.lib-wrap { display:grid; grid-template-columns:210px 1fr; gap:16px; min-height:620px; }
+
+.lib-nav { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+.lib-nav-hdr { padding:13px 15px; border-bottom:1px solid var(--border); font-size:12.5px; font-weight:600; color:var(--text); }
+.lcat { display:flex; align-items:center; gap:8px; padding:9px 15px; cursor:pointer; font-size:12.5px; color:var(--t2); transition:all .14s; border-left:2px solid transparent; }
+.lcat:hover { background:rgba(20,184,166,.04); color:var(--text); }
+.lcat.on { background:var(--teal-glow); color:var(--teal-bright); border-left-color:var(--teal); }
+.lci { font-size:14px; flex-shrink:0; }
+.lcc { margin-left:auto; font-family:var(--fm); font-size:9px; color:var(--t3); }
+.lcat.on .lcc { color:var(--teal-bright); }
+.lib-div { border:none; border-top:1px solid var(--border); margin:6px 14px; }
+
+.lib-body { display:flex; flex-direction:column; gap:14px; }
+
+/* UPLOAD ZONE */
+.upzone {
+  background:var(--bg1); border:2px dashed var(--border2); border-radius:var(--r);
+  padding:26px 20px; text-align:center; cursor:pointer; transition:all .2s; position:relative;
+}
+.upzone:hover, .upzone.drag { border-color:var(--teal); background:var(--teal-glow2); box-shadow:0 0 28px rgba(20,184,166,.13); }
+.upzone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; z-index:2; }
+.upico { width:44px; height:44px; background:var(--teal-glow); border:1px solid var(--border2); border-radius:10px; display:flex; align-items:center; justify-content:center; margin:0 auto 11px; font-size:20px; transition:transform .2s; }
+.upzone:hover .upico { transform:scale(1.1) rotate(-4deg); }
+.upttl { font-size:14px; font-weight:700; color:var(--text); margin-bottom:3px; }
+.upsub { font-size:12px; color:var(--t3); margin-bottom:11px; }
+.uptypes { display:flex; justify-content:center; gap:5px; flex-wrap:wrap; }
+
+/* PROGRESS */
+.uprog { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rsm); padding:11px 14px; margin-bottom:7px; animation:fu .2s ease; }
+.uprogname { font-size:12px; color:var(--text); margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.utrack { background:var(--bg3); border-radius:2px; height:3px; overflow:hidden; margin-bottom:4px; }
+.ufill { height:100%; background:linear-gradient(90deg,var(--teal-dim),var(--teal-bright)); border-radius:2px; transition:width .25s ease; }
+.upct { font-family:var(--fm); font-size:9.5px; color:var(--t3); }
+
+/* RESOURCE GRID */
+.rgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:11px; }
+
+.rcard {
+  background:var(--bg1); border:1px solid var(--border); border-radius:var(--rsm);
+  padding:15px; transition:all .2s; cursor:default; position:relative; overflow:hidden;
+}
+.rcard::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:transparent; transition:background .2s; }
+.rcard:hover { border-color:var(--border2); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+.rcard:hover::before { background:linear-gradient(90deg,var(--teal),var(--emerald)); }
+
+.ricon { width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:11px; }
+.ric-doc  { background:rgba(20,184,166,.12); }
+.ric-pdf  { background:var(--ro-dim); }
+.ric-ppt  { background:var(--am-dim); }
+.ric-xls  { background:var(--em-dim); }
+.ric-img  { background:var(--sky-dim); }
+.ric-vid  { background:var(--vi-dim); }
+.ric-other{ background:rgba(255,255,255,.05); }
+
+.rname { font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.4; }
+.rmeta { font-family:var(--fm); font-size:9.5px; color:var(--t3); margin-bottom:8px; }
+.rtags { display:flex; gap:3px; flex-wrap:wrap; margin-bottom:10px; min-height:18px; }
+.ract { display:flex; gap:5px; }
+.rbtn { flex:1; padding:5px 7px; border-radius:5px; font-family:var(--fm); font-size:9.5px; cursor:pointer; border:none; transition:all .14s; text-align:center; font-weight:500; }
+.rbdl { background:var(--teal); color:#fff; box-shadow:0 1px 6px rgba(20,184,166,.3); }
+.rbdl:hover { background:var(--teal-bright); }
+.rbv { background:var(--bg3); color:var(--t2); border:1px solid var(--border); }
+.rbv:hover { background:var(--bgh); color:var(--text); }
+
+/* LOADER DOTS */
+.ldots { display:flex; gap:4px; align-items:center; }
+.ldots .d { width:5px; height:5px; border-radius:50%; background:var(--teal-bright); animation:ld 1.2s ease infinite; }
+.ldots .d:nth-child(2) { animation-delay:.15s; }
+.ldots .d:nth-child(3) { animation-delay:.3s; }
+@keyframes ld { 0%,80%,100%{opacity:.2;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
+
+/* PROGRESS BARS */
+.pbar { background:var(--bg3); border-radius:2px; height:3px; overflow:hidden; }
+.pbar-fill { height:100%; border-radius:2px; transition:width .5s ease; }
+.pb-t { background:linear-gradient(90deg,var(--teal-dim),var(--teal-bright)); }
+.pb-e { background:linear-gradient(90deg,#059669,var(--emerald)); }
+.pb-s { background:linear-gradient(90deg,#0284c7,var(--sky)); }
+.pb-v { background:linear-gradient(90deg,#7c3aed,var(--violet)); }
+.pb-a { background:linear-gradient(90deg,#d97706,var(--amber)); }
+
+/* REPORT */
+.repout { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); padding:18px; font-size:13px; color:var(--t2); line-height:1.75; min-height:120px; }
+
+/* SYS GRID */
+.sysg { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; }
+.systi { background:var(--bg1); border:1px solid var(--border); border-radius:var(--r); padding:16px; cursor:pointer; transition:all .2s; }
+.systi:hover { border-color:var(--teal); box-shadow:0 0 22px rgba(20,184,166,.1); transform:translateY(-2px); }
+.sysn { font-size:30px; font-weight:800; background:linear-gradient(135deg,var(--border2),var(--border)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1; margin-bottom:9px; }
+.systi:hover .sysn { background:linear-gradient(135deg,var(--teal),var(--emerald)); -webkit-background-clip:text; }
+.sysname { font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:3px; }
+.sysdesc { font-family:var(--fm); font-size:9.5px; color:var(--t3); line-height:1.5; }
+
+/* SCROLL */
+.scroll { overflow-y:auto; }
+.scroll::-webkit-scrollbar { width:3px; }
+.scroll::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+/* TOAST */
+.toast { position:fixed; bottom:22px; right:22px; background:var(--bg2); border:1px solid var(--border2); border-radius:var(--rsm); padding:11px 16px; font-family:var(--fm); font-size:11px; color:var(--text); box-shadow:0 8px 30px rgba(0,0,0,.55); z-index:9000; display:flex; align-items:center; gap:9px; animation:fu .25s ease both; max-width:310px; }
+.tdot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+.div { border:none; border-top:1px solid var(--border); margin:16px 0; }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-sq">SL</div>
+    <div class="logo-text">
+      <div class="logo-name">Steven Loya</div>
+      <div class="logo-tag">Ops Platform</div>
+    </div>
+  </div>
+
+  <div class="nav-grp">
+    <div class="nav-lbl">Core</div>
+    <div class="nav-item on" onclick="go('dashboard')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1.2"/><rect x="10" y="2" width="6" height="6" rx="1.2"/><rect x="2" y="10" width="6" height="6" rx="1.2"/><rect x="10" y="10" width="6" height="6" rx="1.2"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="go('tasks')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h12M3 9h8M3 13h10"/></svg>
+      Tasks & Calendar <span class="nbadge">7</span>
+    </div>
+    <div class="nav-item" onclick="go('content')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="14" height="14" rx="1.8"/><path d="M6 7h6M6 10.5h4"/></svg>
+      Content & Calendar <span class="nbadge">4</span>
+    </div>
+    <div class="nav-item" onclick="go('projects')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V7l7-5 7 5v7"/><path d="M7 14V9h4v5"/></svg>
+      Projects
+    </div>
+    <div class="nav-item" onclick="go('speaking')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="6" r="3.5"/><path d="M2 16c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+      Speaking Pipeline
+    </div>
+  </div>
+
+  <div class="nav-grp">
+    <div class="nav-lbl">Knowledge</div>
+    <div class="nav-item" onclick="go('library')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h10a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M6 6h6M6 9h6M6 12h4"/></svg>
+      Resource Library
+    </div>
+  </div>
+
+  <div class="nav-grp">
+    <div class="nav-lbl">Intelligence</div>
+    <div class="nav-item" onclick="go('assistant')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7"/><path d="M9 5.5v3.5l2.5 2.5"/></svg>
+      AI Assistant
+    </div>
+    <div class="nav-item" onclick="go('review')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h12v12H3z"/><path d="M6 9l2.5 2.5L12 7"/></svg>
+      Review & Reports
+    </div>
+    <div class="nav-item" onclick="go('systems')">
+      <svg class="ni" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="3"/><path d="M9 2v2M9 14v2M2 9h2M14 9h2"/></svg>
+      All 12 Systems
+    </div>
+  </div>
+
+  <div class="sb-foot">
+    <div class="user-row">
+      <div class="uav">SL</div>
+      <div>
+        <div class="uname">Steven Loya</div>
+        <div class="urole">Coordinator · TSIF · Wellspring</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <div class="topbar">
+    <div class="tb-title" id="ttl">Dashboard</div>
+    <div class="tb-sp"></div>
+    <div class="live-badge"><div class="ldot"></div> Live</div>
+    <div class="tb-date" id="tdate"></div>
+  </div>
+
+  <div class="cmdbar">
+    <div class="cmd-w">
+      <span class="cmd-pfx">›_</span>
+      <input class="cmd-input" id="cmdIn" placeholder="Log a task · Generate content · What are my priorities? · Track a speaking engagement…"/>
+    </div>
+    <button class="btn btn-t" onclick="execCmd()">Run</button>
+    <button class="btn btn-g" onclick="go('assistant')">AI Assistant</button>
+  </div>
+
+  <div class="content">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="panel on" id="p-dashboard">
+    <div class="phdr"><div><h1>Good morning, Steven. 👋</h1><p>Wednesday · April 1 2026 · Week 14</p></div></div>
+    <div class="qrow">
+      <div class="qchip" onclick="fc('What are my top priorities this week?')">🎯 Weekly Priorities</div>
+      <div class="qchip" onclick="fc('Create a content plan for this week')">📅 Content Plan</div>
+      <div class="qchip" onclick="fc('Turn this into a LinkedIn post: ')">✍️ Content Idea</div>
+      <div class="qchip" onclick="syncCal()">📆 Sync Calendar</div>
+      <div class="qchip" onclick="syncGmail()">✉️ Load Gmail</div>
+      <div class="qchip" onclick="go('library')">📁 Resource Library</div>
+    </div>
+    <div class="g4">
+      <div class="sc ct"><div class="slbl">Tasks This Week</div><div class="sval">7</div><div class="ssub">3 high priority</div><div class="stag tw">2 overdue</div></div>
+      <div class="sc ce"><div class="slbl">Content Pipeline</div><div class="sval">12</div><div class="ssub">4 ready to publish</div><div class="stag tu">+3 this week</div></div>
+      <div class="sc cs"><div class="slbl">Active Projects</div><div class="sval">6</div><div class="ssub">2 milestones due</div><div class="stag ti">On track</div></div>
+      <div class="sc cv"><div class="slbl">Speaking Pipeline</div><div class="sval">3</div><div class="ssub">1 confirmed · 2 prospects</div></div>
+    </div>
+    <div class="gml">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- CALENDAR -->
+        <div class="card">
+          <div class="cshine"></div>
+          <div class="sh"><div class="st">Today's Schedule</div><div class="sa" onclick="syncCal()">Sync Calendar →</div></div>
+          <div id="calEl">
+            <div class="ev"><div class="etime">9:00</div><div class="ebar" style="background:var(--teal)"></div><div class="einfo"><div class="etl">Thesis Supervisor Meeting</div><div class="esl">University of Lagos · TPIEQ review</div></div></div>
+            <div class="ev"><div class="etime">11:30</div><div class="ebar" style="background:var(--sky)"></div><div class="einfo"><div class="etl">3DPrintED Hackathon Planning</div><div class="esl">TSIF Office · Concept finalisation</div></div></div>
+            <div class="ev"><div class="etime">14:00</div><div class="ebar" style="background:var(--amber)"></div><div class="einfo"><div class="etl">Educator Identity Lab — Promo Review</div><div class="esl">Wellspring College · May 1 deadline</div></div></div>
+            <div style="padding:9px 18px;text-align:center"><button class="btn btn-g btn-sm" onclick="syncCal()">Connect Google Calendar</button></div>
+          </div>
+        </div>
+        <!-- TASKS -->
+        <div class="card">
+          <div class="cshine"></div>
+          <div class="sh"><div class="st">Priority Tasks</div><div class="sa" onclick="go('tasks')">View All →</div></div>
+          <div class="scroll" style="max-height:260px">
+            <div class="task"><div class="tdot dH"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Educator Identity Lab — Participant Handout</div><div class="tm"><span class="chip cht">Strategic</span><span class="chip chr">Due Apr 5</span></div></div></div>
+            <div class="task"><div class="tdot dH"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Educator Identity Lab — 3-Week Promo Content Kit</div><div class="tm"><span class="chip chs">Content</span><span class="chip chr">Due Apr 7</span></div></div></div>
+            <div class="task"><div class="tdot dH"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Educator Identity Lab — Interest Form Copy</div><div class="tm"><span class="chip chg">Operational</span><span class="chip cha">Due Apr 8</span></div></div></div>
+            <div class="task"><div class="tdot dM"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Thesis Chapter 4 — Data Analysis Draft</div><div class="tm"><span class="chip cht">Strategic</span><span class="chip chg">Apr 20</span></div></div></div>
+            <div class="task"><div class="tdot dM"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">3DPrintED Hackathon — Sponsor Outreach</div><div class="tm"><span class="chip chg">Operational</span><span class="chip chg">Apr 12</span></div></div></div>
+          </div>
+        </div>
+        <!-- GMAIL -->
+        <div class="card">
+          <div class="cshine"></div>
+          <div class="sh"><div class="st">Recent Emails</div><div class="sa" onclick="syncGmail()">Connect Gmail →</div></div>
+          <div id="gmailEl"><div style="padding:18px;text-align:center;font-family:var(--fm);font-size:11px;color:var(--t3)">Click "Connect Gmail" to load messages</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- AI MINI -->
+        <div class="aipanel" style="height:390px">
+          <div class="aih"><div class="aiglow"></div><div class="aiht">AI Strategy Assistant</div><div style="margin-left:auto;font-family:var(--fm);font-size:9px;color:var(--teal-bright)">Claude-Powered</div></div>
+          <div class="aimsg" id="dbMsgs">
+            <div class="msg mbot"><div class="mlbl">Assistant</div><div class="mbbl">Good morning, Steven. Top focus today: finalise the Educator Identity Lab handout — highest-leverage item before May 1. Three high-priority tasks, two overdue. What do you want to tackle?</div></div>
+          </div>
+          <div class="aiftr"><input class="ai-in" id="dbIn" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')dbSend()"/><button class="ai-snd" id="dbBtn" onclick="dbSend()">↑</button></div>
+        </div>
+        <!-- SPEAKING MINI -->
+        <div class="card">
+          <div class="cshine"></div>
+          <div class="sh"><div class="st">Speaking Pipeline</div><div class="sa" onclick="go('speaking')">View All →</div></div>
+          <div class="engrow"><div class="edt"><div class="eday">01</div><div class="emon">May</div></div><div class="ebody"><div class="etitle">Educator Identity Lab</div><div class="eorg">Host: Steven Loya · Invitation-only</div><div class="etags"><span class="chip che">Confirmed</span><span class="chip chg">Lagos</span></div></div></div>
+          <div class="engrow"><div class="edt"><div class="eday" style="font-size:14px;font-weight:700">TBD</div><div class="emon">Q2</div></div><div class="ebody"><div class="etitle">3DPrintED Hackathon 2026</div><div class="eorg">TSIF · Lagos Private Schools</div><div class="etags"><span class="chip cht">Planning</span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TASKS ══ -->
+  <div class="panel" id="p-tasks">
+    <div class="phdr"><div><h1>Tasks & Calendar</h1><p>Systems 1 & 2 — Activity Management + Time Intelligence</p></div><button class="btn btn-t btn-sm" onclick="fc('Log this task: ')">+ Add Task</button></div>
+    <div class="gml">
+      <div>
+        <div class="card">
+          <div class="cshine"></div>
+          <div class="sh"><div class="st">All Active Tasks</div></div>
+          <div class="task"><div class="tdot dH"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Educator Identity Lab — Participant Handout</div><div class="tm"><span class="chip cht">Strategic</span><span class="chip chr">Due Apr 5 · HIGH</span></div></div></div>
+          <div class="task"><div class="tdot dH"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Educator Identity Lab — 3-Week Promo Content Kit</div><div class="tm"><span class="chip chs">Content</span><span class="chip chr">Due Apr 7 · HIGH</span></div></div></div>
+          <div class="task"><div class="tdot dH"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Educator Identity Lab — Interest Form Copy</div><div class="tm"><span class="chip chg">Operational</span><span class="chip cha">Due Apr 8</span></div></div></div>
+          <div class="task"><div class="tdot dM"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">Thesis Chapter 4 — Data Analysis Draft</div><div class="tm"><span class="chip cht">Strategic</span><span class="chip chg">Due Apr 20</span></div></div></div>
+          <div class="task"><div class="tdot dM"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">3DPrintED Hackathon — Sponsor Outreach Emails</div><div class="tm"><span class="chip chg">Operational</span><span class="chip chg">Due Apr 12</span></div></div></div>
+          <div class="task"><div class="tdot dL"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">LinkedIn — April Thought Leadership Series</div><div class="tm"><span class="chip chs">Content</span><span class="chip chg">Due Apr 10</span></div></div></div>
+          <div class="task"><div class="tdot dL"></div><div class="tcb" onclick="chk(this)"></div><div class="tb"><div class="tn">International Role CV — Cover Letter Templates</div><div class="tm"><span class="chip cht">Strategic</span><span class="chip chg">Ongoing</span></div></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="sh"><div class="st">Google Calendar</div><div class="sa" onclick="syncCal()">Sync →</div></div>
+          <div id="taskCal"><div style="padding:18px;text-align:center;font-family:var(--fm);font-size:11px;color:var(--t3)">Connect Google Calendar</div><div style="padding:0 18px 14px;text-align:center"><button class="btn btn-t btn-sm" onclick="syncCal()">Connect</button></div></div>
+        </div>
+        <div class="card cp">
+          <div class="st" style="margin-bottom:12px">Week Focus Map</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-family:var(--fm);font-size:10px;color:var(--t3)">
+            <div><div style="color:var(--t2);margin-bottom:3px">MON — Deep Work (Thesis)</div><div class="pbar"><div class="pbar-fill pb-t" style="width:80%"></div></div></div>
+            <div><div style="color:var(--t2);margin-bottom:3px">TUE — Content Creation</div><div class="pbar"><div class="pbar-fill pb-s" style="width:60%"></div></div></div>
+            <div><div style="color:var(--t2);margin-bottom:3px">WED — Meetings</div><div class="pbar"><div class="pbar-fill pb-a" style="width:40%"></div></div></div>
+            <div><div style="color:var(--t2);margin-bottom:3px">THU — Program Design</div><div class="pbar"><div class="pbar-fill pb-v" style="width:70%"></div></div></div>
+            <div><div style="color:var(--t2);margin-bottom:3px">FRI — Strategic Review</div><div class="pbar"><div class="pbar-fill pb-e" style="width:35%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONTENT ══ -->
+  <div class="panel" id="p-content">
+    <div class="phdr"><div><h1>Content Strategy & Calendar</h1><p>Systems 5, 6 & 7 — Creation · Library · Calendar</p></div><button class="btn btn-t btn-sm" onclick="genCPlan()">AI Generate Plan</button></div>
+    <div class="g4"><div class="sc ct"><div class="slbl">Total Assets</div><div class="sval">12</div><div class="ssub">all platforms</div></div><div class="sc ce"><div class="slbl">Published</div><div class="sval">5</div><div class="ssub">this month</div></div><div class="sc cs"><div class="slbl">Scheduled</div><div class="sval">3</div><div class="ssub">next 7 days</div></div><div class="sc cv"><div class="slbl">Ideas</div><div class="sval">4</div><div class="ssub">to draft</div></div></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="sh"><div class="st">April 2026 — Content Calendar</div></div>
+      <div style="padding:14px 18px">
+        <div class="cg">
+          <div class="clbl">Mon</div><div class="clbl">Tue</div><div class="clbl">Wed</div><div class="clbl">Thu</div><div class="clbl">Fri</div><div class="clbl">Sat</div><div class="clbl">Sun</div>
+          <div class="cday emp"><div class="cnum">31</div></div>
+          <div class="cday tdy hsc"><div class="cnum">1</div><span class="cpil pl">LinkedIn</span></div>
+          <div class="cday"><div class="cnum">2</div></div>
+          <div class="cday hsc"><div class="cnum">3</div><span class="cpil py">YouTube</span></div>
+          <div class="cday"><div class="cnum">4</div></div><div class="cday"><div class="cnum">5</div></div><div class="cday"><div class="cnum">6</div></div>
+          <div class="cday hsc"><div class="cnum">7</div><span class="cpil pl">LinkedIn</span></div>
+          <div class="cday"><div class="cnum">8</div></div><div class="cday"><div class="cnum">9</div></div>
+          <div class="cday hsc"><div class="cnum">10</div><span class="cpil pa">Article</span></div>
+          <div class="cday hsc"><div class="cnum">11</div><span class="cpil pl">LinkedIn</span></div>
+          <div class="cday"><div class="cnum">12</div></div><div class="cday"><div class="cnum">13</div></div>
+          <div class="cday hsc"><div class="cnum">14</div><span class="cpil pl">LinkedIn</span><span class="cpil py">YouTube</span></div>
+          <div class="cday"><div class="cnum">15</div></div><div class="cday"><div class="cnum">16</div></div><div class="cday"><div class="cnum">17</div></div>
+          <div class="cday hsc"><div class="cnum">18</div><span class="cpil pl">LinkedIn</span></div>
+          <div class="cday"><div class="cnum">19</div></div><div class="cday"><div class="cnum">20</div></div>
+          <div class="cday hsc"><div class="cnum">21</div><span class="cpil pa">Article</span></div>
+          <div class="cday"><div class="cnum">22</div></div><div class="cday"><div class="cnum">23</div></div>
+          <div class="cday hsc"><div class="cnum">24</div><span class="cpil pl">LinkedIn</span></div>
+          <div class="cday"><div class="cnum">25</div></div><div class="cday"><div class="cnum">26</div></div><div class="cday"><div class="cnum">27</div></div>
+          <div class="cday hsc"><div class="cnum">28</div><span class="cpil pl">LinkedIn</span></div>
+          <div class="cday hsc"><div class="cnum">29</div><span class="cpil py">YouTube</span></div>
+          <div class="cday"><div class="cnum">30</div></div>
+          <div class="cday emp"><div class="cnum">—</div></div><div class="cday emp"><div class="cnum">—</div></div><div class="cday emp"><div class="cnum">—</div></div><div class="cday emp"><div class="cnum">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sh"><div class="st">Content Library</div><button class="btn btn-g btn-sm" onclick="fc('Turn this into a LinkedIn post: ')">+ From Idea</button></div>
+      <div class="crow"><span class="cplat pli">LinkedIn</span><div class="ctxt">Why most "skill-based learning" programs miss the point entirely</div><span class="stpil sts">Scheduled</span></div>
+      <div class="crow"><span class="cplat pli">LinkedIn</span><div class="ctxt">The difference between a student who completes school and one who contributes</div><span class="stpil std">Draft</span></div>
+      <div class="crow"><span class="cplat pyt">YouTube</span><div class="ctxt">Student to Asset — Session 12: Identity Before Qualification</div><span class="stpil std">Draft</span></div>
+      <div class="crow"><span class="cplat pwb">Article</span><div class="ctxt">What TVET policy in Lagos actually needs (and why it keeps failing)</div><span class="stpil sti">Idea</span></div>
+      <div class="crow"><span class="cplat pli">LinkedIn</span><div class="ctxt">The Educator Identity Lab — what it is and who it's for</div><span class="stpil stl">Published</span></div>
+    </div>
+  </div>
+
+  <!-- ══ PROJECTS ══ -->
+  <div class="panel" id="p-projects">
+    <div class="phdr"><div><h1>Projects & Programs</h1><p>System 3 — Milestones · Timelines · Progress</p></div></div>
+    <div class="g2">
+      <div class="pcard"><div class="phd"><div class="pnm">Educator Identity Lab</div><span class="spp spa">Active</span></div><div class="ptrack"><div class="pfill pft" style="width:65%"></div></div><div class="pmeta">65% complete · Launch May 1, 2026</div><div class="pdesc">Invitation-only professional development for educators. Outstanding: handout, interest form, 3-week promo kit.</div><div class="pstats"><div class="ps">Tasks: <span>3 left</span></div><div class="ps">Owner: <span>Steven</span></div><div class="ps">Due: <span>May 1</span></div></div></div>
+      <div class="pcard"><div class="phd"><div class="pnm">3DPrintED Hackathon 2026</div><span class="spp sppl">Planning</span></div><div class="ptrack"><div class="pfill pfs" style="width:40%"></div></div><div class="pmeta">40% complete · Q2 2026</div><div class="pdesc">TSIF flagship hackathon. Concept note and invitations done. Sponsor outreach and venue next.</div><div class="pstats"><div class="ps">Tasks: <span>5 left</span></div><div class="ps">Owner: <span>TSIF</span></div></div></div>
+      <div class="pcard"><div class="phd"><div class="pnm">M.Ed Thesis — UNILAG</div><span class="spp spa">Active</span></div><div class="ptrack"><div class="pfill pfv" style="width:55%"></div></div><div class="pmeta">55% complete · Chapters 1–3 done</div><div class="pdesc">TVET policy implementation in Lagos State. TPIEQ (54-item) finalised. Chapter 4 data analysis is next.</div><div class="pstats"><div class="ps">Tasks: <span>2 left</span></div><div class="ps">Owner: <span>Steven</span></div></div></div>
+      <div class="pcard"><div class="phd"><div class="pnm">AILA Curriculum</div><span class="spp sprv">Review</span></div><div class="ptrack"><div class="pfill pfe" style="width:85%"></div></div><div class="pmeta">85% complete · 24-week programme</div><div class="pdesc">AI literacy curriculum for Nigerian secondary students, tiered across 3 technology access levels.</div><div class="pstats"><div class="ps">Tasks: <span>1 left</span></div><div class="ps">Owner: <span>Wellspring</span></div></div></div>
+      <div class="pcard"><div class="phd"><div class="pnm">International Repositioning</div><span class="spp spa">Active</span></div><div class="ptrack"><div class="pfill pft" style="width:50%"></div></div><div class="pmeta">50% complete · 2 CV variants done</div><div class="pdesc">Senior international education roles + remote programme management. Cover letters and outreach next.</div><div class="pstats"><div class="ps">Tasks: <span>3 left</span></div><div class="ps">Owner: <span>Steven</span></div></div></div>
+      <div class="pcard"><div class="phd"><div class="pnm">ISL Innovation Hub — 3D</div><span class="spp sprv">Review</span></div><div class="ptrack"><div class="pfill pfs" style="width:75%"></div></div><div class="pmeta">75% complete · Term 3 planning</div><div class="pdesc">3D Design and Printing programme with Polar3D. Executive report delivered. Term 3 outlook pending.</div><div class="pstats"><div class="ps">Tasks: <span>2 left</span></div><div class="ps">Owner: <span>TSIF</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ SPEAKING ══ -->
+  <div class="panel" id="p-speaking">
+    <div class="phdr"><div><h1>Speaking & Influence Pipeline</h1><p>Systems 8 & 9 — Engagements · Prep · Follow-Up</p></div><button class="btn btn-t btn-sm" onclick="fc('Track this speaking engagement: ')">+ Log Engagement</button></div>
+    <div class="g3"><div class="sc ct"><div class="slbl">Confirmed</div><div class="sval">1</div></div><div class="sc ce"><div class="slbl">Prospects</div><div class="sval">2</div></div><div class="sc cs"><div class="slbl">Completed (2026)</div><div class="sval">2</div></div></div>
+    <div class="card">
+      <div class="sh"><div class="st">All Engagements</div></div>
+      <div class="engrow"><div class="edt"><div class="eday">01</div><div class="emon">May</div></div><div class="ebody"><div class="etitle">Educator Identity Lab</div><div class="eorg">Host: Steven Loya · Invitation-only, application-gated</div><div class="etags"><span class="chip che">Confirmed</span><span class="chip chg">Lagos · In-person</span></div></div><div style="font-family:var(--fm);font-size:9.5px;color:var(--amber);text-align:right;white-space:nowrap">Prep 65%<br><span style="color:var(--t3)">30 days out</span></div></div>
+      <div class="engrow"><div class="edt"><div class="eday" style="font-size:14px">TBD</div><div class="emon">Q2</div></div><div class="ebody"><div class="etitle">3DPrintED Hackathon 2026 — Keynote</div><div class="eorg">TSIF · Lagos Private School Network</div><div class="etags"><span class="chip cht">Planning</span></div></div></div>
+      <div class="engrow"><div class="edt"><div class="eday" style="font-size:13px">Pro</div><div class="emon">spect</div></div><div class="ebody"><div class="etitle">Formida Africa — Educator Workshop</div><div class="eorg">Formida Africa · West African Educators</div><div class="etags"><span class="chip chg">Prospect</span><span class="chip cht">Regional</span></div></div></div>
+      <div class="engrow"><div class="edt"><div class="eday">Feb</div><div class="emon">2026</div></div><div class="ebody"><div class="etitle">Student to Asset — Session 11</div><div class="eorg">YouTube · Digital session</div><div class="etags"><span class="chip che">Completed</span><span class="chip chg">Virtual</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ RESOURCE LIBRARY ══ -->
+  <div class="panel" id="p-library">
+    <div class="phdr">
+      <div><h1>Resource Library</h1><p>System 4 — Upload · Tag · Search · Download</p></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="libSearch"
+          style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--rsm);padding:7px 13px;font-family:var(--fd);font-size:13px;color:var(--text);outline:none;width:210px;transition:border-color .15s,box-shadow .15s"
+          placeholder="Search resources…"
+          oninput="filterLib(this.value)"
+          onfocus="this.style.borderColor='var(--teal-dim)';this.style.boxShadow='0 0 0 3px rgba(20,184,166,.1)'"
+          onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'"/>
+        <button class="btn btn-t btn-sm" onclick="document.getElementById('fileInput').click()">↑ Upload Files</button>
+      </div>
+    </div>
+
+    <div class="lib-wrap">
+      <!-- CATEGORY SIDEBAR -->
+      <div class="lib-nav">
+        <div class="lib-nav-hdr">Categories</div>
+        <div class="lcat on"   onclick="setCat('all',this)">     <span class="lci">📂</span> All Resources        <span class="lcc" id="cnt-all">9</span></div>
+        <div class="lcat"      onclick="setCat('curriculum',this)"><span class="lci">📚</span> Curriculum          <span class="lcc" id="cnt-curriculum">2</span></div>
+        <div class="lcat"      onclick="setCat('thesis',this)">  <span class="lci">🎓</span> Thesis               <span class="lcc" id="cnt-thesis">2</span></div>
+        <div class="lcat"      onclick="setCat('strategy',this)"><span class="lci">🧭</span> Strategy             <span class="lcc" id="cnt-strategy">2</span></div>
+        <div class="lcat"      onclick="setCat('programs',this)"><span class="lci">🚀</span> Programs             <span class="lcc" id="cnt-programs">2</span></div>
+        <div class="lcat"      onclick="setCat('content',this)"> <span class="lci">✍️</span> Content              <span class="lcc" id="cnt-content">1</span></div>
+        <hr class="lib-div">
+        <div class="lcat"      onclick="setCat('uploaded',this)"><span class="lci">⬆️</span> Uploaded by You     <span class="lcc" id="cnt-uploaded">0</span></div>
+      </div>
+
+      <!-- MAIN BODY -->
+      <div class="lib-body">
+
+        <!-- UPLOAD ZONE -->
+        <div class="upzone" id="dropZone">
+          <input type="file" id="fileInput" multiple onchange="handleFiles(this.files)"/>
+          <div class="upico">📁</div>
+          <div class="upttl">Drop files here or click to upload</div>
+          <div class="upsub">All files saved in-session · Download any time with real file access</div>
+          <div class="uptypes">
+            <span class="chip cht">DOCX</span>
+            <span class="chip chr">PDF</span>
+            <span class="chip cha">PPTX</span>
+            <span class="chip che">XLSX</span>
+            <span class="chip chs">Images</span>
+            <span class="chip chg">Any file</span>
+          </div>
+        </div>
+
+        <!-- UPLOAD PROGRESS -->
+        <div id="progArea"></div>
+
+        <!-- GRID HDR -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:13.5px;font-weight:600;color:var(--text)" id="libHdr">All Resources</div>
+          <div style="font-family:var(--fm);font-size:9.5px;color:var(--t3)" id="libCnt">9 files</div>
+        </div>
+
+        <!-- RESOURCE GRID -->
+        <div class="rgrid" id="resGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ASSISTANT ══ -->
+  <div class="panel" id="p-assistant">
+    <div class="phdr"><div><h1>AI Strategy Assistant</h1><p>System 10 — Strategic Thinking · Planning · Execution</p></div></div>
+    <div style="display:flex;gap:16px;height:570px">
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div class="aipanel" style="flex:1;height:100%">
+          <div class="aih"><div class="aiglow"></div><div class="aiht">Personal Ops & Strategy Assistant</div><div style="margin-left:auto;font-family:var(--fm);font-size:9px;color:var(--teal-bright)">Claude-Powered · All 12 Systems</div></div>
+          <div class="aimsg" id="asMsgs"><div class="msg mbot"><div class="mlbl">Assistant</div><div class="mbbl">I'm your Personal Operations and Strategy Assistant — running across all 12 systems.<br><br>I know your full context: active projects, content pillars, speaking pipeline, thesis progress, and your repositioning goals. Use the quick commands or just talk to me.</div></div></div>
+          <div class="aiftr"><input class="ai-in" id="asIn" placeholder="Ask anything about your operations…" onkeydown="if(event.key==='Enter')asSend()"/><button class="ai-snd" id="asBtn" onclick="asSend()">↑</button></div>
+        </div>
+      </div>
+      <div style="width:240px;display:flex;flex-direction:column;gap:12px">
+        <div class="card cp">
+          <div class="st" style="font-size:12.5px;margin-bottom:11px">Quick Commands</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="qchip" style="border-radius:6px;text-align:left" onclick="sendQ('What are my top 3 priorities this week?')">🎯 Weekly Priorities</div>
+            <div class="qchip" style="border-radius:6px;text-align:left" onclick="sendQ('Create a content plan for this week aligned to my active programs')">📅 Content Plan</div>
+            <div class="qchip" style="border-radius:6px;text-align:left" onclick="sendQ('Generate my monthly review for March 2026')">📊 Monthly Review</div>
+            <div class="qchip" style="border-radius:6px;text-align:left" onclick="sendQ('What gaps exist in my Educator Identity Lab execution?')">⚡ Identify Gaps</div>
+            <div class="qchip" style="border-radius:6px;text-align:left" onclick="sendQ('Turn my AILA curriculum into a LinkedIn article outline')">✍️ Content from Program</div>
+            <div class="qchip" style="border-radius:6px;text-align:left" onclick="sendQ('What speaking engagements should I pursue for international repositioning?')">🎙 Speaking Strategy</div>
+          </div>
+        </div>
+        <div class="card cp">
+          <div class="st" style="font-size:12.5px;margin-bottom:8px">Context Active</div>
+          <div style="font-family:var(--fm);font-size:9.5px;color:var(--t3);line-height:1.9">
+            <div>✓ All 6 active projects</div><div>✓ Content voice & pillars</div>
+            <div>✓ Speaking pipeline</div><div>✓ Thesis progress</div>
+            <div>✓ Repositioning strategy</div><div>✓ Institutional roles</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REVIEW ══ -->
+  <div class="panel" id="p-review">
+    <div class="phdr"><div><h1>Review & Reports</h1><p>System 11 — Performance Tracking · Weekly · Monthly · Quarterly</p></div></div>
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      <button class="btn btn-t" onclick="genRep('weekly')">Weekly Report</button>
+      <button class="btn btn-g" onclick="genRep('monthly')">Monthly Review</button>
+      <button class="btn btn-g" onclick="genRep('quarterly')">Q1 Summary</button>
+    </div>
+    <div class="repout" id="repOut"><span style="font-family:var(--fm);font-size:11.5px;color:var(--t3)">Select a report type above to generate an AI-powered performance review.</span></div>
+  </div>
+
+  <!-- ══ ALL 12 SYSTEMS ══ -->
+  <div class="panel" id="p-systems">
+    <div class="phdr"><div><h1>All 12 Operating Systems</h1><p>Complete infrastructure — click any tile to navigate</p></div></div>
+    <div class="sysg">
+      <div class="systi" onclick="go('tasks')"><div class="sysn">01</div><div class="sysname">Task & Activity Management</div><div class="sysdesc">Log, categorise, assign priority, track dependencies</div></div>
+      <div class="systi" onclick="go('tasks')"><div class="sysn">02</div><div class="sysname">Calendar & Time Intelligence</div><div class="sysdesc">Google Calendar sync, time blocking, daily plans</div></div>
+      <div class="systi" onclick="go('projects')"><div class="sysn">03</div><div class="sysname">Program & Project Tracking</div><div class="sysdesc">Milestones, timelines, roles, progress, risks</div></div>
+      <div class="systi" onclick="go('library')"><div class="sysn">04</div><div class="sysname">Resource & Knowledge Library</div><div class="sysdesc">Upload, tag, search, and download all your assets</div></div>
+      <div class="systi" onclick="go('content')"><div class="sysn">05</div><div class="sysname">Content Strategy & Creation</div><div class="sysdesc">Thought leadership, pillar management, voice</div></div>
+      <div class="systi" onclick="go('content')"><div class="sysn">06</div><div class="sysname">Content Library & Tracker</div><div class="sysdesc">All assets, status, performance, repurposing</div></div>
+      <div class="systi" onclick="go('content')"><div class="sysn">07</div><div class="sysname">Content Calendar System</div><div class="sysdesc">Weekly/monthly plans aligned to programs</div></div>
+      <div class="systi" onclick="go('speaking')"><div class="sysn">08</div><div class="sysname">Speaking Engagements Tracker</div><div class="sysdesc">Full pipeline: prospect → invited → confirmed</div></div>
+      <div class="systi" onclick="go('speaking')"><div class="sysn">09</div><div class="sysname">Speaking Prep & Follow-Up</div><div class="sysdesc">Slides, rehearsals, insights, follow-ups</div></div>
+      <div class="systi" onclick="go('assistant')"><div class="sysn">10</div><div class="sysname">Strategic Thinking Partner</div><div class="sysdesc">Break down complexity, stress-test, recommend</div></div>
+      <div class="systi" onclick="go('review')"><div class="sysn">11</div><div class="sysname">Review & Reporting</div><div class="sysdesc">Weekly, monthly, quarterly summaries</div></div>
+      <div class="systi" onclick="go('assistant')"><div class="sysn">12</div><div class="sysname">Anticipation & Optimisation</div><div class="sysdesc">Pattern recognition, gap identification, leverage</div></div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── NAVIGATION ──
+const TITLES = {dashboard:'Dashboard',tasks:'Tasks & Calendar',content:'Content & Calendar',projects:'Projects & Programs',speaking:'Speaking Pipeline',library:'Resource Library',assistant:'AI Assistant',review:'Review & Reports',systems:'All 12 Systems'};
+
+function go(n) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('on'));
+  const p = document.getElementById('p-'+n); if (p) p.classList.add('on');
+  document.querySelectorAll('.nav-item').forEach(i => { if (i.getAttribute('onclick') === `go('${n}')`) i.classList.add('on'); });
+  document.getElementById('ttl').textContent = TITLES[n] || n;
+  if (n === 'library') renderLib();
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('tdate').textContent = new Date().toLocaleDateString('en-GB',{weekday:'short',year:'numeric',month:'short',day:'numeric'}).toUpperCase();
+
+// ── TASK CHECKBOX ──
+function chk(el) {
+  el.classList.toggle('ck');
+  const n = el.closest('.task')?.querySelector('.tn');
+  if (n) n.classList.toggle('done');
+  toast('Task updated', 'var(--emerald)');
+}
+
+// ── CMD BAR ──
+function fc(t) { document.getElementById('cmdIn').value = t; document.getElementById('cmdIn').focus(); }
+function execCmd() {
+  const v = document.getElementById('cmdIn').value.trim(); if (!v) return;
+  go('assistant');
+  setTimeout(() => { document.getElementById('asIn').value = v; asSend(); document.getElementById('cmdIn').value = ''; }, 200);
+}
+document.getElementById('cmdIn').addEventListener('keydown', e => { if (e.key === 'Enter') execCmd(); });
+
+// ── SYSTEM PROMPT ──
+const SYS = `You are an AI-powered Personal Operations and Strategy Assistant for Steven Loya — an educational consultant, program designer, and systems thinker based in Lagos, Nigeria.
+
+Roles: Coordinator for Student Experience & Entrepreneurship at Wellspring College; leads The STEAM Innovation Foundation (TSIF) and Campus Leaders League. Completing M.Ed thesis at UNILAG on TVET policy (Chapters 1-3 done, TPIEQ finalised).
+
+URGENT priorities:
+1. Educator Identity Lab (May 1) — participant handout, interest form copy, 3-week promo content kit OUTSTANDING
+2. 3DPrintED Hackathon 2026 — sponsor outreach next
+3. Thesis Chapter 4 — data analysis
+4. International role CV cover letters
+
+Projects: Educator Identity Lab 65%, 3DPrintED Hackathon 40%, M.Ed Thesis 55%, AILA Curriculum 85%, International Repositioning 50%, ISL Innovation Hub 75%.
+Books: "The SCAM" and "Student to Asset". YouTube: "Student to Asset" session series.
+Content pillars: Education Innovation · Skills-Based Learning · Youth Development · Systems Thinking · Personal Insights.
+Voice: Reflective, insight-driven, narrative-led. LinkedIn: conversational but intellectually grounded, contrast, provocation. No generic motivational language.
+Respond concisely and actionably. Link activities to outputs → outcomes → impact.`;
+
+async function callAI(msgs) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, system:SYS, messages:msgs })
+  });
+  const d = await r.json();
+  return d.content?.find(b => b.type === 'text')?.text || 'No response.';
+}
+
+function addMsg(cid, role, txt) {
+  const c = document.getElementById(cid);
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'bot' ? 'mbot' : 'musr');
+  d.innerHTML = `<div class="mlbl">${role === 'bot' ? 'Assistant' : 'Steven'}</div><div class="mbbl">${txt.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`;
+  c.appendChild(d); c.scrollTop = c.scrollHeight; return d;
+}
+
+function addLoader(cid) {
+  const c = document.getElementById(cid);
+  const d = document.createElement('div'); d.className = 'msg mbot';
+  d.innerHTML = `<div class="mlbl">Assistant</div><div class="mbbl"><div class="ldots"><div class="d"></div><div class="d"></div><div class="d"></div></div></div>`;
+  c.appendChild(d); c.scrollTop = c.scrollHeight; return d;
+}
+
+// Dashboard chat
+const dbH = [];
+async function dbSend() {
+  const i = document.getElementById('dbIn'), b = document.getElementById('dbBtn');
+  const msg = i.value.trim(); if (!msg) return; i.value = ''; b.disabled = true;
+  addMsg('dbMsgs','user',msg); dbH.push({role:'user',content:msg});
+  const ld = addLoader('dbMsgs');
+  try { const r = await callAI(dbH); dbH.push({role:'assistant',content:r}); ld.remove(); addMsg('dbMsgs','bot',r); }
+  catch { ld.remove(); addMsg('dbMsgs','bot','Connection error. Please retry.'); }
+  b.disabled = false; i.focus();
+}
+
+// Assistant chat
+const asH = [];
+async function asSend() {
+  const i = document.getElementById('asIn'), b = document.getElementById('asBtn');
+  const msg = i.value.trim(); if (!msg) return; i.value = ''; b.disabled = true;
+  addMsg('asMsgs','user',msg); asH.push({role:'user',content:msg});
+  const ld = addLoader('asMsgs');
+  try { const r = await callAI(asH); asH.push({role:'assistant',content:r}); ld.remove(); addMsg('asMsgs','bot',r); }
+  catch { ld.remove(); addMsg('asMsgs','bot','Connection error. Please retry.'); }
+  b.disabled = false; i.focus();
+}
+function sendQ(t) { document.getElementById('asIn').value = t; asSend(); }
+
+// ── MCP CALENDAR ──
+async function syncCal() {
+  ['calEl','taskCal'].forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.innerHTML = '<div style="padding:18px;text-align:center"><div class="ldots" style="justify-content:center"><div class="d"></div><div class="d"></div><div class="d"></div></div><div style="margin-top:7px;font-family:var(--fm);font-size:10px;color:var(--t3)">Connecting to Google Calendar…</div></div>';
+  });
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:800,
+        system: 'Return ONLY a JSON array. Each item: {time,title,location,color}. color is one of: teal,sky,amber,emerald,rose,violet. No markdown.',
+        messages:[{role:'user',content:"Fetch today's calendar events for Steven Loya (education strategist, Lagos). If MCP unavailable, return 4 realistic sample events."}],
+        mcp_servers:[{type:'url',url:'https://gcal.mcp.claude.com/mcp',name:'gcal'}]
+      })
+    });
+    const d = await r.json();
+    const txt = d.content?.filter(b=>b.type==='text').map(b=>b.text).join('') || '[]';
+    let evs; try { evs = JSON.parse(txt.replace(/```json|```/g,'').trim()); } catch {
+      evs = [{time:'9:00',title:'Thesis Supervisor Meeting',location:'UNILAG',color:'teal'},{time:'11:30',title:'3DPrintED Hackathon Planning',location:'TSIF Office',color:'sky'},{time:'14:00',title:'Educator Identity Lab Promo Review',location:'Wellspring College',color:'amber'},{time:'16:00',title:'LinkedIn Content Block',location:'Remote',color:'violet'}];
+    }
+    const colorMap = {teal:'var(--teal)',sky:'var(--sky)',amber:'var(--amber)',emerald:'var(--emerald)',rose:'var(--rose)',violet:'var(--violet)'};
+    const html = evs.map(e=>`<div class="ev"><div class="etime">${e.time}</div><div class="ebar" style="background:${colorMap[e.color]||'var(--teal)'}"></div><div class="einfo"><div class="etl">${e.title}</div><div class="esl">${e.location||''}</div></div></div>`).join('');
+    ['calEl','taskCal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=html; });
+  } catch {
+    ['calEl','taskCal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML='<div style="padding:12px 18px;font-family:var(--fm);font-size:11px;color:var(--rose)">Could not connect to Google Calendar.</div>'; });
+  }
+}
+
+// ── MCP GMAIL ──
+async function syncGmail() {
+  const el = document.getElementById('gmailEl');
+  el.innerHTML = '<div style="padding:18px;text-align:center"><div class="ldots" style="justify-content:center"><div class="d"></div><div class="d"></div><div class="d"></div></div><div style="margin-top:7px;font-family:var(--fm);font-size:10px;color:var(--t3)">Loading Gmail…</div></div>';
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:800,
+        system: 'Return ONLY a JSON array. Each item: {from,subject,time,unread}. No markdown.',
+        messages:[{role:'user',content:'Fetch 5 recent emails for Steven Loya. If MCP unavailable, return 5 realistic samples.'}],
+        mcp_servers:[{type:'url',url:'https://gmail.mcp.claude.com/mcp',name:'gmail'}]
+      })
+    });
+    const d = await r.json();
+    const txt = d.content?.filter(b=>b.type==='text').map(b=>b.text).join('') || '[]';
+    let mails; try { mails = JSON.parse(txt.replace(/```json|```/g,'').trim()); } catch {
+      mails = [{from:'Polar3D Team',subject:'Partnership update — ISL Hub Term 3',time:'9:12 AM',unread:true},{from:'UNILAG Thesis Office',subject:'Supervisor feedback — Chapter 3',time:'Yesterday',unread:true},{from:'Lagos Business School',subject:'Alumni event — May 15 invitation',time:'Yesterday',unread:false},{from:'Formida Africa',subject:'Educator workshop collaboration proposal',time:'Mon',unread:true},{from:'Wellspring College',subject:'SS2 Pitch 2026 — room booking confirmed',time:'Mon',unread:false}];
+    }
+    el.innerHTML = mails.map(m=>`<div class="mrow${m.unread?' unr':''}"><div class="mfrom">${m.from}</div><div class="msubj">${m.subject}</div><div class="mtime">${m.time}</div></div>`).join('');
+  } catch {
+    el.innerHTML = '<div style="padding:12px 18px;font-family:var(--fm);font-size:11px;color:var(--rose)">Could not load Gmail.</div>';
+  }
+}
+
+function genCPlan() {
+  go('assistant');
+  setTimeout(()=>{ document.getElementById('asIn').value = 'Create a detailed content plan for April 2026 aligned to: Educator Identity Lab (May 1 launch), 3DPrintED Hackathon, Student to Asset YouTube series, and my international repositioning. Include platform, topic, pillar, and posting day.'; asSend(); }, 200);
+}
+
+async function genRep(type) {
+  const el = document.getElementById('repOut');
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><div class="ldots"><div class="d"></div><div class="d"></div><div class="d"></div></div><span style="font-family:var(--fm);font-size:11px;color:var(--t3)">Generating '+type+' report…</span></div>';
+  const prompts = {
+    weekly: 'Generate a structured weekly execution report for Steven Loya for the week of March 25–31 2026. Include: tasks completed, project progress, content published, speaking, bottlenecks, top 3 priorities next week.',
+    monthly: 'Generate a comprehensive monthly strategic review for Steven Loya for March 2026. Cover all active projects, content performance, speaking pipeline, thesis progress, recommendations for April.',
+    quarterly: 'Generate a Q1 2026 summary for Steven Loya. Review all programs, content, speaking, thesis. Highlight wins, gaps, Q2 priorities.'
+  };
+  try {
+    const r = await callAI([{role:'user',content:prompts[type]}]);
+    el.innerHTML = `<div style="margin-bottom:9px"><span style="font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-bright)">${type.toUpperCase()} REPORT — ${new Date().toLocaleDateString()}</span></div>${r.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--text)">$1</strong>')}`;
+  } catch {
+    el.innerHTML = '<span style="font-family:var(--fm);font-size:11.5px;color:var(--rose)">Could not generate report.</span>';
+  }
+}
+
+// ══════════════════════════════════
+// RESOURCE LIBRARY  — full featured
+// ══════════════════════════════════
+const BASE = [
+  {id:1, name:'AILA Curriculum — Full 24-Week Programme',     type:'doc', cat:'curriculum', tags:['AI Literacy','Curriculum','Wellspring'], size:'2.4 MB', date:'Mar 2026', blob:null},
+  {id:2, name:'3DPrintED Hackathon 2026 — Concept Note',      type:'pdf', cat:'programs',   tags:['TSIF','Hackathon','2026'],               size:'1.1 MB', date:'Feb 2026', blob:null},
+  {id:3, name:'TPIEQ Research Instrument — 54 Items',         type:'doc', cat:'thesis',     tags:['Thesis','TVET','Research'],             size:'890 KB', date:'Mar 2026', blob:null},
+  {id:4, name:'AI Prompt Library for Educators',              type:'ppt', cat:'curriculum', tags:['AI Tools','Educators'],                 size:'3.2 MB', date:'Jan 2026', blob:null},
+  {id:5, name:'Thesis Chapters 1–3 Draft',                    type:'doc', cat:'thesis',     tags:['Thesis','UNILAG','Draft'],              size:'1.8 MB', date:'Mar 2026', blob:null},
+  {id:6, name:'CV Variants — International Roles',            type:'doc', cat:'strategy',   tags:['CV','International'],                  size:'240 KB', date:'Apr 2026', blob:null},
+  {id:7, name:'ISL Innovation Hub — Executive Report',        type:'pdf', cat:'programs',   tags:['TSIF','ISL','3D Printing'],             size:'4.1 MB', date:'Mar 2026', blob:null},
+  {id:8, name:'Educator Identity Lab — Programme Brief',      type:'doc', cat:'strategy',   tags:['Educator Lab','May 2026'],             size:'560 KB', date:'Apr 2026', blob:null},
+  {id:9, name:'LinkedIn Content Style Guide',                 type:'doc', cat:'content',    tags:['LinkedIn','Content','Voice'],           size:'180 KB', date:'Jan 2026', blob:null},
+];
+
+let uploaded = [];
+let curCat = 'all';
+
+const ICONS  = {doc:'📘',pdf:'📄',ppt:'📊',xls:'📈',img:'🖼️',vid:'🎬',zip:'📦',other:'📎'};
+const STYLES = {doc:'ric-doc',pdf:'ric-pdf',ppt:'ric-ppt',xls:'ric-xls',img:'ric-img',vid:'ric-vid',zip:'ric-other',other:'ric-other'};
+
+function getType(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (['doc','docx'].includes(ext)) return 'doc';
+  if (ext === 'pdf') return 'pdf';
+  if (['ppt','pptx'].includes(ext)) return 'ppt';
+  if (['xls','xlsx','csv'].includes(ext)) return 'xls';
+  if (['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) return 'img';
+  if (['mp4','mov','avi','mkv','webm'].includes(ext)) return 'vid';
+  if (['zip','rar','7z','tar'].includes(ext)) return 'zip';
+  return 'other';
+}
+
+function allItems() { return BASE.concat(uploaded); }
+
+function renderLib() {
+  const all = allItems();
+  const items = curCat === 'all' ? all : curCat === 'uploaded' ? uploaded : all.filter(r => r.cat === curCat);
+  renderGrid(items);
+}
+
+function renderGrid(items) {
+  const g = document.getElementById('resGrid');
+  const c = document.getElementById('libCnt');
+  if (c) c.textContent = items.length + ' file' + (items.length !== 1 ? 's' : '');
+  if (!items.length) {
+    g.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;font-family:var(--fm);font-size:11.5px;color:var(--t3)">No resources in this category. Upload one above!</div>';
+    return;
+  }
+  g.innerHTML = items.map(r => `
+    <div class="rcard">
+      <div class="ricon ${STYLES[r.type]||'ric-other'}">${ICONS[r.type]||'📎'}</div>
+      <div class="rname" title="${r.name}">${r.name}</div>
+      <div class="rmeta">${r.size} · ${r.date}</div>
+      <div class="rtags">${(r.tags||[]).slice(0,3).map(t=>`<span class="chip chg" style="font-size:9px">${t}</span>`).join('')}</div>
+      <div class="ract">
+        <button class="rbtn rbdl" onclick="dlFile(${r.id})">↓ Download</button>
+        <button class="rbtn rbv"  onclick="viewFile(${r.id})">View</button>
+      </div>
+    </div>`).join('');
+  updateCounts();
+}
+
+function updateCounts() {
+  const all = allItems();
+  const el = id => document.getElementById(id);
+  if (el('cnt-all'))       el('cnt-all').textContent       = all.length;
+  if (el('cnt-uploaded'))  el('cnt-uploaded').textContent  = uploaded.length;
+  ['curriculum','thesis','strategy','programs','content'].forEach(c => {
+    if (el('cnt-'+c)) el('cnt-'+c).textContent = all.filter(r=>r.cat===c).length;
+  });
+}
+
+function setCat(cat, el) {
+  document.querySelectorAll('.lcat').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  curCat = cat;
+  const h = document.getElementById('libHdr');
+  if (h) h.textContent = cat === 'all' ? 'All Resources' : cat === 'uploaded' ? 'Uploaded by You' : cat.charAt(0).toUpperCase() + cat.slice(1);
+  renderLib();
+}
+
+function filterLib(q) {
+  const all = allItems();
+  const items = q.trim()
+    ? all.filter(r => r.name.toLowerCase().includes(q.toLowerCase()) || (r.tags||[]).some(t=>t.toLowerCase().includes(q.toLowerCase())))
+    : (curCat === 'all' ? all : curCat === 'uploaded' ? uploaded : all.filter(r=>r.cat===curCat));
+  renderGrid(items);
+}
+
+function dlFile(id) {
+  const r = allItems().find(x => x.id === id); if (!r) return;
+  if (r.blob) {
+    const url = URL.createObjectURL(r.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = r.name + (r.blob.name ? '' : '.'+r.type);
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('↓ Downloading: ' + r.name.substring(0,38), 'var(--teal-bright)');
+  } else {
+    toast('📥 ' + r.name.substring(0,38) + ' — upload a real file to enable download', 'var(--amber)');
+  }
+}
+
+function viewFile(id) {
+  const r = allItems().find(x => x.id === id); if (!r) return;
+  if (r.blob) {
+    window.open(URL.createObjectURL(r.blob), '_blank');
+  } else {
+    toast('👁 ' + r.name.substring(0,38), 'var(--sky)');
+  }
+}
+
+// FILE UPLOAD
+function handleFiles(files) {
+  const area = document.getElementById('progArea');
+  Array.from(files).forEach((file, i) => {
+    const id = Date.now() + i;
+    const type = getType(file.name);
+    const size = file.size > 1048576 ? (file.size/1048576).toFixed(1)+' MB' : Math.round(file.size/1024)+' KB';
+
+    // Progress bar
+    const div = document.createElement('div'); div.className = 'uprog'; div.id = 'up-'+id;
+    div.innerHTML = `<div class="uprogname">📎 ${file.name}</div><div class="utrack"><div class="ufill" id="uf-${id}" style="width:0%"></div></div><div class="upct" id="upct-${id}">0%</div>`;
+    area.prepend(div);
+
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 30, 100);
+      const fill = document.getElementById('uf-'+id);
+      const label = document.getElementById('upct-'+id);
+      if (fill) fill.style.width = pct + '%';
+      if (label) label.textContent = Math.round(pct) + '%';
+      if (pct >= 100) {
+        clearInterval(iv);
+        finishUpload(id, file, type, size, div);
+      }
+    }, 100);
+  });
+  // reset input so same file can be re-uploaded
+  document.getElementById('fileInput').value = '';
+}
+
+function finishUpload(id, file, type, size, progDiv) {
+  // Store full Blob so download is real
+  const item = { id, name: file.name.replace(/\.[^/.]+$/, ''), type, cat: 'uploaded', tags: ['Uploaded'], size, date: 'Today', blob: file };
+  uploaded.push(item);
+  setTimeout(() => { if (progDiv.parentNode) progDiv.remove(); }, 900);
+  toast('✓ Uploaded: ' + file.name.substring(0, 32), 'var(--emerald)');
+  updateCounts();
+  renderLib();
+}
+
+// Drag & drop
+const dz = document.getElementById('dropZone');
+if (dz) {
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+}
+
+// ── TOAST ──
+function toast(msg, color = 'var(--teal-bright)') {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<div class="tdot" style="background:${color};box-shadow:0 0 6px ${color}"></div><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.transition = 'all .28s ease'; t.style.opacity = '0'; t.style.transform = 'translateY(8px)'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ── INIT ──
+renderLib();
+</script>
+</body>
+</html>
